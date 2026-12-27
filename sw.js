@@ -1,4 +1,4 @@
-const CACHE='petr-chords-offline-v1';
+const CACHE='petr-chords-offline-v2';
 const HOME=new URL('./',self.registration.scope).href;
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll([HOME,new URL('index.html',HOME).href,new URL('manifest.webmanifest',HOME).href]);await self.skipWaiting();})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith('petr-chords-offline-')&&key!==CACHE)await caches.delete(key);await self.clients.claim();})()));
