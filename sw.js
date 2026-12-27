@@ -1,0 +1,5 @@
+const CACHE='petr-chords-offline-v1';
+const HOME=new URL('./',self.registration.scope).href;
+self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll([HOME,new URL('index.html',HOME).href,new URL('manifest.webmanifest',HOME).href]);await self.skipWaiting();})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith('petr-chords-offline-')&&key!==CACHE)await caches.delete(key);await self.clients.claim();})()));
+self.addEventListener('fetch',event=>{const r=event.request;if(r.method!=='GET'||!r.url.startsWith(HOME))return;if(r.mode==='navigate'){event.respondWith((async()=>{const c=await caches.open(CACHE);try{const response=await fetch(r);if(response.ok){await c.put(HOME,response.clone());return response;}}catch(e){}return await c.match(HOME)||Response.error();})());}else{event.respondWith((async()=>{const c=await caches.open(CACHE);return await c.match(r)||fetch(r);})());}});
